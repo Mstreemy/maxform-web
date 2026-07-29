@@ -1,3 +1,7 @@
+"use client"
+
+import { useState } from "react"
+
 const faqs = [
   {
     q: "How do I get MaxForm?",
@@ -22,21 +26,42 @@ const faqs = [
 ]
 
 export function Faq() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+
   return (
     <section id="faq" className="mx-auto max-w-3xl px-5 py-20 md:py-28">
       <h2 className="text-center font-display text-3xl font-bold tracking-tight sm:text-4xl">Frequently asked</h2>
       <div className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card">
-        {faqs.map((item) => (
-          <details key={item.q} className="group px-6">
-            <summary className="flex cursor-pointer list-none items-center justify-between py-5 font-medium marker:hidden">
-              {item.q}
-              <span className="ml-4 text-primary transition-transform group-open:rotate-45" aria-hidden="true">
-                +
-              </span>
-            </summary>
-            <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
-          </details>
-        ))}
+        {faqs.map((item, index) => {
+          const isOpen = openIndex === index
+          return (
+            <div key={item.q} className="px-6">
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? null : index)}
+                aria-expanded={isOpen}
+                className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left font-medium"
+              >
+                {item.q}
+                <span
+                  className={`shrink-0 text-primary transition-transform duration-300 ease-out ${
+                    isOpen ? "rotate-45" : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </button>
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <p className="overflow-hidden pb-5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </section>
   )

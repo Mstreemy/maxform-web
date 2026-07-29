@@ -27,9 +27,19 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-border py-5">
-        <p className="text-center text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} MaxForm. All rights reserved.
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 sm:flex-row">
+          <p className="text-center text-xs text-muted-foreground">
+            &copy; {new Date().getFullYear()} MaxForm. All rights reserved.
+          </p>
+          <nav className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="Legal">
+            <a href="/terms" className="transition-colors hover:text-foreground">
+              Terms of Service
+            </a>
+            <a href="/privacy" className="transition-colors hover:text-foreground">
+              Privacy Policy
+            </a>
+          </nav>
+        </div>
       </div>
     </footer>
   )
