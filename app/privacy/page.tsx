@@ -60,46 +60,57 @@ export default function PrivacyPage() {
         scans for advertising or facial recognition of you elsewhere on the web.
       </p>
 
-      <h2>5. Sharing</h2>
+      <h2>5. Sensitive content and your wellbeing</h2>
+      <p>
+        We know appearance and presence tracking touches sensitive territory. We don&apos;t use your face scans,
+        scores, or check-ins to infer or label your mental health, and we don&apos;t use this data for advertising.
+        Our Terms of Service include a fuller disclaimer about your wellbeing, including crisis-line resources — see{" "}
+        <a href="/terms" className="text-primary underline underline-offset-2">
+          Section 4 of the Terms
+        </a>
+        .
+      </p>
+
+      <h2>6. Sharing</h2>
       <p>
         We share data with service providers who help us run MaxForm (such as cloud hosting and analytics), under
         agreements that limit their use of your data to providing those services. We may also disclose information
         if required by law.
       </p>
 
-      <h2>6. Rankings and visibility</h2>
+      <h2>7. Rankings and visibility</h2>
       <p>
         Your Form Score, streaks, and profile are private by default. If you opt into rankings or add friends, the
         information you choose to share becomes visible to the people you&apos;ve connected with, per your in-app
         settings.
       </p>
 
-      <h2>7. Data retention</h2>
+      <h2>8. Data retention</h2>
       <p>
         We retain your data for as long as your account is active. If you delete your account, we delete your
         personal data and face scans within a reasonable period, except where we&apos;re required to retain limited
         records for legal or security purposes.
       </p>
 
-      <h2>8. Your rights</h2>
+      <h2>9. Your rights</h2>
       <p>
         You can access, export, or delete your data at any time from within the app. Depending on where you live,
         you may have additional rights under laws such as the GDPR or CCPA, including the right to object to certain
         processing. Contact us to exercise these rights.
       </p>
 
-      <h2>9. Children&apos;s privacy</h2>
+      <h2>10. Children&apos;s privacy</h2>
       <p>
         MaxForm is not intended for children under 13, and we don&apos;t knowingly collect data from them.
       </p>
 
-      <h2>10. Changes to this policy</h2>
+      <h2>11. Changes to this policy</h2>
       <p>
         We may update this Privacy Policy as the Service evolves. We&apos;ll update the &quot;Last updated&quot; date
         above and, for material changes, notify you in the app.
       </p>
 
-      <h2>11. Contact</h2>
+      <h2>12. Contact</h2>
       <p>
         Questions about this policy or your data? Reach us at{" "}
         <a href="mailto:support@joinmaxform.com" className="text-primary underline underline-offset-2">
