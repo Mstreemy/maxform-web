@@ -15,6 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://joinmaxform.com'),
   title: 'MaxForm — Your looks and presence, tracked like training data',
   description:
     'MaxForm gives you an objective, trackable score for your Appearance and Presence. Face scan, presence analysis, daily routines, AI mentor, and rankings. Join the TestFlight beta.',
