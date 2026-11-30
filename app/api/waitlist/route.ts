@@ -47,6 +47,23 @@ export async function POST(request: Request) {
   // Also lands in the host's runtime logs as a backup record of every signup.
   console.log(`[waitlist] ${email}`)
 
+  // Phone message via a Telegram bot (set up with @BotFather).
+  const tgToken = process.env.TELEGRAM_BOT_TOKEN
+  const tgChat = process.env.TELEGRAM_CHAT_ID
+  if (tgToken && tgChat) {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: tgChat, text: `New MaxForm waitlist signup: ${email}` }),
+        signal: AbortSignal.timeout(5000),
+      })
+      if (!res.ok) console.error("[waitlist] Telegram error", res.status, await res.text())
+    } catch {
+      console.error("[waitlist] Telegram request failed")
+    }
+  }
+
   // Phone push via ntfy.sh. The topic name acts as the secret, so keep it unguessable.
   const ntfyTopic = process.env.NTFY_TOPIC
   if (ntfyTopic) {
