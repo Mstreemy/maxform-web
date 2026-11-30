@@ -19,8 +19,9 @@ export default function PrivacyPage() {
       <p>We collect information you provide directly, information from your use of the app, and device data:</p>
       <ul>
         <li>
-          <strong>Waitlist information:</strong> the email address you submit when joining our waitlist, used only to
-          contact you about access to the beta
+          <strong>Waitlist information:</strong> the email address you submit when joining our waitlist, plus an
+          optional name, phone number, and interest if you choose to provide them, used only to contact you about
+          access to the beta
         </li>
         <li>
           <strong>Account information:</strong> the identifiers Apple provides when you use Sign in with Apple

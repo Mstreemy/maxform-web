@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server"
+import { addSignup, dbConfigured, updateDetails } from "@/lib/db"
+import { INTERESTS } from "@/lib/constants"
 
 export const runtime = "nodejs"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
+const MAX_PER_WINDOW = 8
 
 // Best-effort per-instance throttle; serverless instances don't share memory.
 const hits = new Map<string, number[]>()
@@ -21,33 +24,8 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 }
 
-export async function POST(request: Request) {
-  let body: { email?: unknown; company?: unknown }
-  try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 })
-  }
-
-  // Honeypot: real users never fill this hidden field.
-  if (typeof body.company === "string" && body.company.length > 0) {
-    return NextResponse.json({ ok: true })
-  }
-
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
-  if (email.length > 254 || !EMAIL_RE.test(email)) {
-    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
-  }
-
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
-  if (throttled(ip)) {
-    return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 })
-  }
-
-  // Also lands in the host's runtime logs as a backup record of every signup.
-  console.log(`[waitlist] ${email}`)
-
-  // Phone message via a Telegram bot (set up with @BotFather).
+// Failures here are logged, never shown to the visitor: their signup already succeeded.
+async function notify(subject: string, text: string) {
   const tgToken = process.env.TELEGRAM_BOT_TOKEN
   const tgChat = process.env.TELEGRAM_CHAT_ID
   if (tgToken && tgChat) {
@@ -55,7 +33,7 @@ export async function POST(request: Request) {
       const res = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: tgChat, text: `New MaxForm waitlist signup: ${email}` }),
+        body: JSON.stringify({ chat_id: tgChat, text: `${subject}\n${text}` }),
         signal: AbortSignal.timeout(5000),
       })
       if (!res.ok) console.error("[waitlist] Telegram error", res.status, await res.text())
@@ -64,14 +42,14 @@ export async function POST(request: Request) {
     }
   }
 
-  // Phone push via ntfy.sh. The topic name acts as the secret, so keep it unguessable.
+  // The topic name acts as the secret, so keep it unguessable.
   const ntfyTopic = process.env.NTFY_TOPIC
   if (ntfyTopic) {
     try {
       const res = await fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
         method: "POST",
-        headers: { Title: "New MaxForm waitlist signup", Tags: "tada" },
-        body: email,
+        headers: { Title: subject, Tags: "tada" },
+        body: text,
         signal: AbortSignal.timeout(5000),
       })
       if (!res.ok) console.error("[waitlist] ntfy error", res.status, await res.text())
@@ -85,17 +63,9 @@ export async function POST(request: Request) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
+  if (!apiKey || to.length === 0) return
 
-  if (!apiKey || to.length === 0) {
-    if (process.env.NODE_ENV === "production") {
-      console.error("[waitlist] RESEND_API_KEY or WAITLIST_NOTIFY_TO is not set; signup was only logged.")
-    }
-    return NextResponse.json({ ok: true })
-  }
-
-  // One request per recipient so a rejected address (e.g. an SMS gateway on an
-  // unverified domain) can't block the others. The visitor's signup still succeeded
-  // and is in the logs, so notification failures are logged, not shown to them.
+  // One request per recipient so one rejected address can't block the others.
   const from = process.env.WAITLIST_FROM ?? "MaxForm Waitlist <onboarding@resend.dev>"
   await Promise.all(
     to.map(async (recipient) => {
@@ -106,9 +76,9 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             from,
             to: recipient,
-            subject: `New MaxForm waitlist signup: ${email}`,
-            text: `${email} just joined the MaxForm waitlist.`,
-            html: `<p><strong>${escapeHtml(email)}</strong> just joined the MaxForm waitlist.</p>`,
+            subject,
+            text,
+            html: `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`,
           }),
         })
         if (!res.ok) console.error(`[waitlist] Resend error for ${recipient}`, res.status, await res.text())
@@ -117,6 +87,83 @@ export async function POST(request: Request) {
       }
     }),
   )
+}
 
-  return NextResponse.json({ ok: true })
+function normalizePhone(raw: string) {
+  const digits = raw.replace(/\D/g, "")
+  if (digits.length < 10 || digits.length > 15) return null
+  if (raw.startsWith("+")) return `+${digits}`
+  return digits.length === 10 ? `+1${digits}` : `+${digits}`
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 })
+  }
+
+  // Honeypot: real users never fill this hidden field.
+  if (typeof body.company === "string" && body.company.length > 0) {
+    return NextResponse.json({ ok: true })
+  }
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
+  if (throttled(ip)) {
+    return NextResponse.json({ error: "Too many attempts. Please try again later." }, { status: 429 })
+  }
+
+  // Step 2: optional details, authorized by the id returned from step 1.
+  if (typeof body.id === "string") {
+    if (!UUID_RE.test(body.id)) return NextResponse.json({ error: "Invalid request." }, { status: 400 })
+
+    const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : ""
+    const rawPhone = typeof body.phone === "string" ? body.phone.trim() : ""
+    const phone = rawPhone ? normalizePhone(rawPhone) : null
+    if (rawPhone && !phone) {
+      return NextResponse.json({ error: "Please enter a valid phone number." }, { status: 400 })
+    }
+    const interest = typeof body.interest === "string" && INTERESTS.includes(body.interest) ? body.interest : null
+
+    try {
+      if (!(await updateDetails(body.id, { name: name || null, phone, interest }))) {
+        return NextResponse.json({ error: "Invalid request." }, { status: 400 })
+      }
+    } catch (err) {
+      console.error("[waitlist] details update failed", err)
+      return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 })
+    }
+
+    const summary = [name && `Name: ${name}`, phone && `Phone: ${phone}`, interest && `Interest: ${interest}`]
+      .filter(Boolean)
+      .join("\n")
+    if (summary) await notify("Waitlist details added", summary)
+    return NextResponse.json({ ok: true })
+  }
+
+  // Step 1: join with an email.
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
+  if (email.length > 254 || !EMAIL_RE.test(email)) {
+    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
+  }
+
+  // Also lands in the host's runtime logs as a backup record of every signup.
+  console.log(`[waitlist] ${email}`)
+
+  let id: string | null = null
+  if (dbConfigured()) {
+    try {
+      id = await addSignup(email)
+      // Already on the list: no duplicate alert, and no id so nobody can edit someone else's entry.
+      if (!id) return NextResponse.json({ ok: true })
+    } catch (err) {
+      console.error("[waitlist] database insert failed", err)
+    }
+  } else if (process.env.NODE_ENV === "production") {
+    console.error("[waitlist] DATABASE_URL is not set; signup was only logged.")
+  }
+
+  await notify("New MaxForm waitlist signup", `${email} just joined the MaxForm waitlist.`)
+  return NextResponse.json(id ? { ok: true, id } : { ok: true })
 }
