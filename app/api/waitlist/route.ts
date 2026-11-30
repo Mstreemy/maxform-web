@@ -47,6 +47,22 @@ export async function POST(request: Request) {
   // Also lands in the host's runtime logs as a backup record of every signup.
   console.log(`[waitlist] ${email}`)
 
+  // Phone push via ntfy.sh. The topic name acts as the secret, so keep it unguessable.
+  const ntfyTopic = process.env.NTFY_TOPIC
+  if (ntfyTopic) {
+    try {
+      const res = await fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
+        method: "POST",
+        headers: { Title: "New MaxForm waitlist signup", Tags: "tada" },
+        body: email,
+        signal: AbortSignal.timeout(5000),
+      })
+      if (!res.ok) console.error("[waitlist] ntfy error", res.status, await res.text())
+    } catch (err) {
+      console.error("[waitlist] ntfy request failed", err)
+    }
+  }
+
   const apiKey = process.env.RESEND_API_KEY
   const to = (process.env.WAITLIST_NOTIFY_TO ?? "")
     .split(",")
