@@ -60,22 +60,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true })
   }
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.WAITLIST_FROM ?? "MaxForm Waitlist <onboarding@resend.dev>",
-      to,
-      subject: `New MaxForm waitlist signup: ${email}`,
-      text: `${email} just joined the MaxForm waitlist.`,
-      html: `<p><strong>${escapeHtml(email)}</strong> just joined the MaxForm waitlist.</p>`,
+  // One request per recipient so a rejected address (e.g. an SMS gateway on an
+  // unverified domain) can't block the others. The visitor's signup still succeeded
+  // and is in the logs, so notification failures are logged, not shown to them.
+  const from = process.env.WAITLIST_FROM ?? "MaxForm Waitlist <onboarding@resend.dev>"
+  await Promise.all(
+    to.map(async (recipient) => {
+      try {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from,
+            to: recipient,
+            subject: `New MaxForm waitlist signup: ${email}`,
+            text: `${email} just joined the MaxForm waitlist.`,
+            html: `<p><strong>${escapeHtml(email)}</strong> just joined the MaxForm waitlist.</p>`,
+          }),
+        })
+        if (!res.ok) console.error(`[waitlist] Resend error for ${recipient}`, res.status, await res.text())
+      } catch (err) {
+        console.error(`[waitlist] Resend request failed for ${recipient}`, err)
+      }
     }),
-  })
-
-  if (!res.ok) {
-    console.error("[waitlist] Resend error", res.status, await res.text())
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 })
-  }
+  )
 
   return NextResponse.json({ ok: true })
 }
