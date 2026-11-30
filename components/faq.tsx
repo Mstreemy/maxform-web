@@ -5,7 +5,11 @@ import { useState } from "react"
 const faqs = [
   {
     q: "How do I get MaxForm?",
-    a: "MaxForm is currently in beta on Apple TestFlight. Tap any “Join the beta” button to install TestFlight and get the app on your iPhone.",
+    a: "MaxForm is invite-only right now. Join the waitlist with your email and we'll send an invite to the iPhone beta as spots open up.",
+  },
+  {
+    q: "How long is the wait?",
+    a: "We're letting people in gradually so every early member gets a great experience. Invites go out in small waves, so there's no fixed date, but joining sooner puts you earlier in line.",
   },
   {
     q: "What does the score actually measure?",
@@ -17,7 +21,7 @@ const faqs = [
   },
   {
     q: "Is it free?",
-    a: "The beta is free to join. There's also MaxForm Plus for people who want deeper insights and more from their AI mentor.",
+    a: "The beta is free for invited members. There's also MaxForm Plus for people who want deeper insights and more from their AI mentor.",
   },
   {
     q: "Do I need an account?",

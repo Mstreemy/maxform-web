@@ -1,5 +1,4 @@
 import { Wordmark } from "@/components/wordmark"
-import { TESTFLIGHT_URL } from "@/lib/constants"
 
 export function SiteFooter() {
   return (
@@ -16,13 +15,8 @@ export function SiteFooter() {
           <a href="#how" className="transition-colors hover:text-foreground">
             How it works
           </a>
-          <a
-            href={TESTFLIGHT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            TestFlight
+          <a href="#waitlist" className="transition-colors hover:text-foreground">
+            Join waitlist
           </a>
         </nav>
       </div>

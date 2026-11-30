@@ -65,7 +65,7 @@ export default function TermsPage() {
 
       <h2>5. Beta access</h2>
       <p>
-        MaxForm is currently distributed through Apple TestFlight as a beta. Beta builds may be unstable, may change
+        MaxForm is currently available by invitation only, distributed through Apple TestFlight as a beta. Beta builds may be unstable, may change
         without notice, and may stop working when a build expires or beta access ends. Features described on our
         website may change before general release.
       </p>

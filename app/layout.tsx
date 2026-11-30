@@ -18,11 +18,11 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://joinmaxform.com'),
   title: 'MaxForm — Your looks and presence, tracked like training data',
   description:
-    'MaxForm gives you an objective, trackable score for your Appearance and Presence. Face scan, presence analysis, daily routines, AI mentor, and rankings. Join the TestFlight beta.',
+    'MaxForm gives you an objective, trackable score for your Appearance and Presence. Face scan, presence analysis, daily routines, AI mentor, and rankings. Join the waitlist for early access.',
   openGraph: {
     title: 'MaxForm — Level up your look',
     description:
-      'An objective score for how you look and how you come across. Track your baseline, follow a daily routine, and glow up. Join the beta on TestFlight.',
+      'An objective score for how you look and how you come across. Track your baseline, follow a daily routine, and glow up. Join the invite-only waitlist.',
     type: 'website',
   },
 }

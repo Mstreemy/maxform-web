@@ -1,5 +1,4 @@
 import { Wordmark } from "@/components/wordmark"
-import { TESTFLIGHT_URL } from "@/lib/constants"
 
 const links = [
   { label: "Features", href: "#features" },
@@ -26,12 +25,10 @@ export function SiteNav() {
           ))}
         </nav>
         <a
-          href={TESTFLIGHT_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#waitlist"
           className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/25"
         >
-          Get the app
+          Join waitlist
         </a>
       </div>
     </header>

@@ -1,8 +1,8 @@
-import { TestFlightButton } from "@/components/testflight-button"
+import { WaitlistForm } from "@/components/waitlist-form"
 
 export function Cta() {
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-24">
+    <section id="waitlist" className="mx-auto max-w-6xl px-5 pb-24">
       <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-center text-primary-foreground md:py-20">
         <div
           aria-hidden="true"
@@ -14,14 +14,15 @@ export function Cta() {
         />
         <div className="relative mx-auto max-w-xl">
           <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Start tracking your form today
+            Get early access to MaxForm
           </h2>
           <p className="mt-4 text-pretty text-lg leading-relaxed text-primary-foreground/80">
-            Join the TestFlight beta and get your first score in minutes.
+            MaxForm is invite-only while we build it with a small group of early members. Join the waitlist and we&apos;ll reach out when your spot opens.
           </p>
           <div className="mt-8 flex justify-center">
-            <TestFlightButton className="bg-background text-foreground shadow-black/10 hover:shadow-black/20" />
+            <WaitlistForm id="waitlist-cta" tone="inverted" />
           </div>
+          <p className="mt-4 text-sm text-primary-foreground/70">One email when your invite is ready. No spam.</p>
         </div>
       </div>
     </section>

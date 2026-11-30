@@ -131,7 +131,8 @@
   #top,
   #features,
   #how,
-  #faq {
+  #faq,
+  #waitlist {
     scroll-margin-top: 4rem;
   }
 }
