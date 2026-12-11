@@ -1,7 +1,7 @@
 import type { WaitlistEntry } from "@/lib/db"
 import { phonePlace } from "@/lib/phone-place"
 
-export const FILTER_KEYS = ["status", "country", "region", "city", "area", "interest", "phone", "from", "to", "q"] as const
+export const FILTER_KEYS = ["status", "country", "region", "city", "area", "interest", "phone", "from", "to", "q", "area_shape"] as const
 export type Filters = Partial<Record<(typeof FILTER_KEYS)[number], string>>
 
 export function readFilters(source: URLSearchParams | FormData | Record<string, string | undefined>): Filters {
@@ -17,7 +17,27 @@ export function readFilters(source: URLSearchParams | FormData | Record<string, 
 
 const same = (a: string | null | undefined, b: string) => (a ?? "").toLowerCase() === b.toLowerCase()
 
+export function parseShape(value: string | undefined): [number, number][] | null {
+  if (!value) return null
+  const points = value
+    .split(";")
+    .map((pair) => pair.split(",").map(Number) as [number, number])
+    .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng))
+  return points.length >= 3 ? points : null
+}
+
+export function insideShape(lat: number, lng: number, shape: [number, number][]) {
+  let inside = false
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const [yi, xi] = shape[i]
+    const [yj, xj] = shape[j]
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
 export function applyFilters(entries: WaitlistEntry[], f: Filters) {
+  const shape = parseShape(f.area_shape)
   const from = f.from ? new Date(`${f.from}T00:00:00`) : null
   const to = f.to ? new Date(`${f.to}T23:59:59`) : null
   return entries.filter((e) => {
@@ -32,6 +52,7 @@ export function applyFilters(entries: WaitlistEntry[], f: Filters) {
     if (f.phone === "no" && e.phone) return false
     if (from && e.created_at < from) return false
     if (to && e.created_at > to) return false
+    if (shape && (e.lat == null || e.lng == null || !insideShape(e.lat, e.lng, shape))) return false
     if (f.q) {
       const q = f.q.toLowerCase()
       if (!e.email.includes(q) && !(e.name ?? "").toLowerCase().includes(q)) return false

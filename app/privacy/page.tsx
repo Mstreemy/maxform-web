@@ -34,8 +34,8 @@ export default function PrivacyPage() {
           <strong>Presence and routine data:</strong> self-reported check-ins, habits, and routine completion
         </li>
         <li>
-          <strong>Approximate location:</strong> when you join the waitlist, we save the country, region and city our
-          host infers from your connection, so we can open invites by area. We don&apos;t store your IP address.
+          <strong>Approximate location:</strong> when you join the waitlist, we save the country, region, city and rough
+          coordinates our host infers from your connection, so we can open invites by area. We don&apos;t store your IP address.
         </li>
         <li>
           <strong>Usage data:</strong> app interactions, device type, and crash diagnostics, collected via Vercel

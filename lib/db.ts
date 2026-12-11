@@ -10,6 +10,8 @@ export type WaitlistEntry = {
   country: string | null
   region: string | null
   city: string | null
+  lat: number | null
+  lng: number | null
   created_at: Date
   invited_at: Date | null
 }
@@ -48,7 +50,9 @@ async function ready() {
       );
       ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS country text;
       ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS region text;
-      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS city text`,
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS city text;
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS lat double precision;
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS lng double precision`,
     )
     .then(() => undefined)
     .catch((err) => {
@@ -59,13 +63,13 @@ async function ready() {
 }
 
 /** Returns the new row's id, or null if the email was already on the list. */
-export type Place = { country: string | null; region: string | null; city: string | null }
+export type Place = { country: string | null; region: string | null; city: string | null; lat: number | null; lng: number | null }
 
 export async function addSignup(email: string, place: Place): Promise<string | null> {
   await ready()
   const { rows } = await pool().query<{ id: string }>(
-    "INSERT INTO waitlist (email, country, region, city) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING RETURNING id",
-    [email, place.country, place.region, place.city],
+    "INSERT INTO waitlist (email, country, region, city, lat, lng) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (email) DO NOTHING RETURNING id",
+    [email, place.country, place.region, place.city, place.lat, place.lng],
   )
   return rows[0]?.id ?? null
 }

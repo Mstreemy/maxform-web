@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { Wordmark } from "@/components/wordmark"
 import { isAdmin } from "@/lib/admin-auth"
 import { dbConfigured, listSignups } from "@/lib/db"
-import { applyFilters, filterQuery, readFilters, tally, FILTER_KEYS } from "@/lib/filters"
+import { applyFilters, filterQuery, parseShape, readFilters, tally, FILTER_KEYS } from "@/lib/filters"
+import { AdminMap } from "@/components/admin-map"
 import { phonePlace } from "@/lib/phone-place"
 import { INTERESTS } from "@/lib/constants"
 import { bulkInvite, login, logout, removeSignup, sendInvite, setInvited } from "./actions"
@@ -64,6 +65,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const topPlaces = tally(all.map((e) => (e.region ? `${e.region}, ${e.country}` : e.country))).slice(0, 8)
   const topAreas = tally(all.map((e) => phonePlace(e.phone)?.area)).slice(0, 8)
   const countries = tally(all.map((e) => e.country)).map(([c]) => c)
+  const shape = parseShape(filters.area_shape)
+  const { area_shape: _shape, ...rest } = filters
+  const mapPoints = applyFilters(all, rest)
+    .filter((e) => e.lat != null && e.lng != null)
+    .map((e) => ({ lat: e.lat as number, lng: e.lng as number, waiting: e.status === "waiting" }))
+  const unmapped = all.filter((e) => e.lat == null).length
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-10">
@@ -153,6 +160,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <input type="date" name="to" defaultValue={filters.to} className={`${field} mt-1`} />
           </label>
         </div>
+        {filters.area_shape && <input type="hidden" name="area_shape" value={filters.area_shape} />}
         <button className="mt-4 rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background">Apply</button>
         {(topPlaces.length > 0 || topAreas.length > 0) && (
           <div className="mt-5 space-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
@@ -179,6 +187,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </div>
         )}
       </form>
+
+      <AdminMap points={mapPoints} shape={shape} query={filterQuery(filters)} />
+      {unmapped > 0 && (
+        <p className="mt-2 px-1 text-xs text-muted-foreground">
+          {unmapped} older signup{unmapped === 1 ? "" : "s"} joined before locations were saved and won&apos;t show on the map.
+        </p>
+      )}
 
       <form action={bulkInvite} className="mt-4 rounded-2xl border border-border bg-card p-5">
         {FILTER_KEYS.map((k) => filters[k] && <input key={k} type="hidden" name={k} value={filters[k]} />)}

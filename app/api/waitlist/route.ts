@@ -99,8 +99,15 @@ function header(request: Request, name: string) {
   }
 }
 
+function coordinate(request: Request, name: string, limit: number) {
+  const value = Number(request.headers.get(name))
+  return request.headers.get(name) && Number.isFinite(value) && Math.abs(value) <= limit ? Math.round(value * 100) / 100 : null
+}
+
 function placeOf(request: Request) {
   return {
+    lat: coordinate(request, "x-vercel-ip-latitude", 90),
+    lng: coordinate(request, "x-vercel-ip-longitude", 180),
     country: header(request, "x-vercel-ip-country"),
     region: header(request, "x-vercel-ip-country-region"),
     city: header(request, "x-vercel-ip-city"),
