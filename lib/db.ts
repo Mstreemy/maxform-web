@@ -7,6 +7,9 @@ export type WaitlistEntry = {
   phone: string | null
   interest: string | null
   status: "waiting" | "invited"
+  country: string | null
+  region: string | null
+  city: string | null
   created_at: Date
   invited_at: Date | null
 }
@@ -42,7 +45,10 @@ async function ready() {
         status text NOT NULL DEFAULT 'waiting',
         created_at timestamptz NOT NULL DEFAULT now(),
         invited_at timestamptz
-      )`,
+      );
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS country text;
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS region text;
+      ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS city text`,
     )
     .then(() => undefined)
     .catch((err) => {
@@ -53,11 +59,13 @@ async function ready() {
 }
 
 /** Returns the new row's id, or null if the email was already on the list. */
-export async function addSignup(email: string): Promise<string | null> {
+export type Place = { country: string | null; region: string | null; city: string | null }
+
+export async function addSignup(email: string, place: Place): Promise<string | null> {
   await ready()
   const { rows } = await pool().query<{ id: string }>(
-    "INSERT INTO waitlist (email) VALUES ($1) ON CONFLICT (email) DO NOTHING RETURNING id",
-    [email],
+    "INSERT INTO waitlist (email, country, region, city) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING RETURNING id",
+    [email, place.country, place.region, place.city],
   )
   return rows[0]?.id ?? null
 }
@@ -89,6 +97,12 @@ export async function getSignup(id: string): Promise<WaitlistEntry | null> {
 export async function markInvited(id: string) {
   await ready()
   await pool().query("UPDATE waitlist SET status = 'invited', invited_at = now() WHERE id = $1", [id])
+}
+
+export async function markManyInvited(ids: string[]) {
+  if (ids.length === 0) return
+  await ready()
+  await pool().query("UPDATE waitlist SET status = 'invited', invited_at = now() WHERE id = ANY($1::uuid[])", [ids])
 }
 
 export async function markWaiting(id: string) {

@@ -89,6 +89,24 @@ async function notify(subject: string, text: string) {
   )
 }
 
+function header(request: Request, name: string) {
+  const value = request.headers.get(name)
+  if (!value) return null
+  try {
+    return decodeURIComponent(value).slice(0, 80)
+  } catch {
+    return null
+  }
+}
+
+function placeOf(request: Request) {
+  return {
+    country: header(request, "x-vercel-ip-country"),
+    region: header(request, "x-vercel-ip-country-region"),
+    city: header(request, "x-vercel-ip-city"),
+  }
+}
+
 function normalizePhone(raw: string) {
   const digits = raw.replace(/\D/g, "")
   if (digits.length < 10 || digits.length > 15) return null
@@ -154,7 +172,7 @@ export async function POST(request: Request) {
   let id: string | null = null
   if (dbConfigured()) {
     try {
-      id = await addSignup(email)
+      id = await addSignup(email, placeOf(request))
       // Already on the list: no duplicate alert, and no id so nobody can edit someone else's entry.
       if (!id) return NextResponse.json({ ok: true })
     } catch (err) {
