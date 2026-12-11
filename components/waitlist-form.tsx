@@ -121,7 +121,7 @@ export function WaitlistForm({
           {status === "loading" ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : null}
-          Join the beta
+          Request invite
           {status !== "loading" && (
             <ArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
