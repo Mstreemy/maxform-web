@@ -52,7 +52,7 @@ export function WaitlistForm({
           role="status"
           className={cn(
             "flex items-center gap-3 rounded-2xl border px-5 py-4 text-left",
-            inverted ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-primary/20 bg-primary/5",
+            inverted ? "border-primary-foreground/20 bg-primary-foreground/10" : "border-border bg-card",
           )}
         >
           <span
@@ -83,10 +83,10 @@ export function WaitlistForm({
     <form id={id} onSubmit={onSubmit} className={cn("w-full max-w-md", className)}>
       <div
         className={cn(
-          "flex flex-col gap-2 rounded-2xl border p-1.5 shadow-lg transition-shadow focus-within:ring-4 sm:flex-row",
+          "flex flex-col gap-2 rounded-[28px] border p-1.5 transition-colors sm:flex-row sm:rounded-full",
           inverted
-            ? "border-transparent bg-background shadow-black/10 focus-within:ring-primary-foreground/25"
-            : "border-border bg-card shadow-primary/10 focus-within:ring-primary/15",
+            ? "border-transparent bg-background"
+            : "border-border bg-card focus-within:border-foreground/25",
         )}
       >
         <label htmlFor={`${id ?? "waitlist"}-email`} className="sr-only">
@@ -103,10 +103,9 @@ export function WaitlistForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={status === "error"}
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent px-5 py-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {/* Honeypot, hidden from people and assistive tech */}
-        <input
+                <input
           type="text"
           name="company"
           tabIndex={-1}
@@ -117,12 +116,12 @@ export function WaitlistForm({
         <button
           type="submit"
           disabled={status === "loading"}
-          className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70"
+          className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-all hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70"
         >
           {status === "loading" ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : null}
-          Join waitlist
+          Join the beta
           {status !== "loading" && (
             <ArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
@@ -182,7 +181,7 @@ function DetailsForm({
   }
 
   const field = cn(
-    "w-full rounded-xl border px-4 py-3 text-base outline-none transition-shadow placeholder:text-muted-foreground focus:ring-4",
+    "w-full rounded-2xl border px-4 py-3 text-base outline-none transition-shadow placeholder:text-muted-foreground focus:ring-4",
     inverted
       ? "border-transparent bg-background text-foreground focus:ring-primary-foreground/25"
       : "border-border bg-card text-foreground focus:ring-primary/15",

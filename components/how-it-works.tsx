@@ -1,52 +1,39 @@
-import { PhoneMockup } from "@/components/phone-mockup"
-import { SCREENSHOTS } from "@/lib/constants"
-
-const steps = [
-  {
-    step: "01",
-    title: "Scan and get your baseline",
-    body: "Run a quick face scan and presence check to lock in your starting Appearance and Presence scores.",
-  },
-  {
-    step: "02",
-    title: "Follow your daily routine",
-    body: "Two fast check-ins a day keep your score current and build your streak. Small reps, real momentum.",
-  },
-  {
-    step: "03",
-    title: "Track, rank, and share",
-    body: "Watch your form trend upward, climb the rankings, and share your stats card to stay accountable.",
-  },
+const plan = [
+  { day: "Mon", tip: "SPF 30 every morning, even indoors", source: "AAD" },
+  { day: "Wed", tip: "Cut late screens 30 min before bed", source: "Sleep Foundation" },
+  { day: "Fri", tip: "Pause instead of saying um", source: "Toastmasters" },
 ]
 
 export function HowItWorks() {
   return (
-    <section id="how" className="bg-secondary/50">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28">
-        <div className="order-2 flex justify-center md:order-1">
-          <PhoneMockup src={SCREENSHOTS.profile} alt="MaxForm profile screen with a shareable stats card" tilt="right" />
-        </div>
-
-        <div className="order-1 md:order-2">
-          <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Simple loop. Compounding results.
+    <section id="how" className="mx-auto max-w-5xl px-6 py-24">
+      <div className="grid items-start gap-14 md:grid-cols-2">
+        <div>
+          <h2 className="text-balance text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
+            A short plan. Every tip sourced.
           </h2>
-          <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
-            No overwhelming programs. Just a tight daily loop that keeps you moving forward.
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+            Your plan targets whatever scored lowest, a few minutes a day. No miracle claims. If a tip can&apos;t point to
+            a real source, it isn&apos;t in the app.
           </p>
-
-          <ol className="mt-10 space-y-8">
-            {steps.map((s) => (
-              <li key={s.step} className="flex gap-5">
-                <span className="font-display text-2xl font-bold text-primary/40">{s.step}</span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <p className="mt-6 max-w-md leading-relaxed text-muted-foreground">
+            Your score is the middle of your last few scans, so one bad photo can&apos;t tank it and one good one
+            can&apos;t fake it.
+          </p>
         </div>
+        <ol className="divide-y divide-border rounded-[28px] bg-card">
+          {plan.map((p) => (
+            <li key={p.day} className="flex items-start gap-5 px-7 py-6">
+              <span className="w-9 shrink-0 pt-0.5 font-mono text-xs uppercase text-muted-foreground">{p.day}</span>
+              <div>
+                <p className="font-semibold leading-snug">{p.tip}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Source: <span className="text-foreground/80">{p.source}</span>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

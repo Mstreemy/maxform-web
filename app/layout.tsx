@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Space_Grotesk } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
 const inter = Inter({
@@ -8,28 +8,28 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
-const spaceGrotesk = Space_Grotesk({
+const mono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-space-grotesk',
+  weight: ['500'],
+  variable: '--font-mono-face',
 })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://joinmaxform.com'),
-  title: 'MaxForm — Your looks and presence, tracked like training data',
+  title: 'MaxForm: look better, come across better',
   description:
-    'MaxForm gives you an objective, trackable score for your Appearance and Presence. Face scan, presence analysis, daily routines, AI mentor, and rankings. Join the waitlist for early access.',
+    'A face scan that reads your skin and a 10-second scan of how you talk. You get a short weekly plan with the source behind every tip. iPhone, free during beta.',
   openGraph: {
-    title: 'MaxForm — Level up your look',
+    title: 'MaxForm',
     description:
-      'An objective score for how you look and how you come across. Track your baseline, follow a daily routine, and glow up. Join the invite-only waitlist.',
+      'A face scan that reads your skin and a 10-second scan of how you talk. A short weekly plan, every tip sourced.',
     type: 'website',
   },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#f7f8fb',
+  colorScheme: 'dark',
+  themeColor: '#000000',
 }
 
 export default function RootLayout({
@@ -38,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} bg-background`}>
+    <html lang="en" className={`${inter.variable} ${mono.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

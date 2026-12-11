@@ -1,61 +1,42 @@
-import { ScanFace, AudioLines, CalendarCheck, MessageCircle, Trophy, TrendingUp } from "lucide-react"
-
-const features = [
+const scans = [
   {
-    icon: ScanFace,
+    label: "Looks",
+    time: "30 sec",
     title: "Face scan",
-    body: "Get an objective Appearance score from a quick face scan. Track how it moves over time, not just how you feel.",
+    body: "Five reads of your face in one scan. Skin clarity, under-eye, texture and fullness each get a number, and the map shows exactly where on your face it came from.",
+    points: ["Skin clarity", "Under-eye", "Texture", "Structure"],
   },
   {
-    icon: AudioLines,
-    title: "Presence analysis",
-    body: "Measure how you come across — voice, energy, and delivery — and turn charisma into something you can train.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Daily routine",
-    body: "Two quick check-ins keep your score current. Build streaks and stay consistent with a routine that adapts to you.",
-  },
-  {
-    icon: MessageCircle,
-    title: "AI mentor",
-    body: "Ask anything and get personalized guidance based on your scores, so every session pushes your form higher.",
-  },
-  {
-    icon: Trophy,
-    title: "Rankings & friends",
-    body: "See where you rank, add friends, and share a clean stats card to keep each other accountable.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Progress you can see",
-    body: "Watch Appearance and Presence trend upward with clear deltas after every check-in. No guessing.",
+    label: "Presence",
+    time: "10 sec",
+    title: "Voice scan",
+    body: "Say a few lines out loud. Pace, filler words, pitch and how steady you sound, measured the same way every time so you can see it move.",
+    points: ["Pace", "Filler words", "Pitch range", "Steadiness"],
   },
 ]
 
 export function Features() {
   return (
-    <section id="features" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Everything you need to level up your form
-        </h2>
-        <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
-          MaxForm treats self-improvement like training data — measurable, trackable, and built to compound.
-        </p>
-      </div>
-
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((feature) => (
-          <div
-            key={feature.title}
-            className="group rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <feature.icon className="h-6 w-6" aria-hidden="true" />
+    <section id="features" className="mx-auto max-w-5xl px-6 py-24">
+      <h2 className="max-w-xl text-balance text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
+        Two scans. One honest number each.
+      </h2>
+      <div className="mt-14 grid gap-px overflow-hidden rounded-[28px] bg-border md:grid-cols-2">
+        {scans.map((s) => (
+          <div key={s.title} className="bg-card p-8 md:p-10">
+            <div className="flex items-baseline justify-between">
+              <p className="text-sm font-semibold text-primary">{s.label}</p>
+              <p className="font-mono text-xs text-muted-foreground">{s.time}</p>
             </div>
-            <h3 className="mt-5 font-display text-lg font-semibold">{feature.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
+            <h3 className="mt-8 text-2xl font-bold tracking-tight">{s.title}</h3>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{s.body}</p>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {s.points.map((p) => (
+                <li key={p} className="rounded-full border border-border px-3 py-1 text-sm text-foreground/80">
+                  {p}
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>
